@@ -1,0 +1,8 @@
+# Core dependencies
+rich==13.7.0           # For beautiful TUI
+pytest==7.4.3          # For testing
+pytest-cov==4.1.0      # For test coverage
+
+# Future dependencies (uncomment when needed)
+# PyQt5==5.15.10       # For GUI
+# matplotlib==3.8.2    # For visualizations
