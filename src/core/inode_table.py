@@ -1,90 +1,64 @@
 """
-Inode Table - manages all inodes in the file system.
+Inode table management.
 """
-from typing import Dict, Optional, List
 from src.core.inode import Inode
-from src.exceptions import FileNotFoundError
+from src.exceptions import FileNotFoundError, InvalidOperationError
 
 
 class InodeTable:
-    """
-    Manages the collection of all inodes in the file system.
-    
-    Attributes:
-        inodes (Dict[int, Inode]): Dictionary mapping inode_id to Inode objects
-        next_inode_id (int): Counter for generating new inode IDs
-    """
+    """Manages all inodes in the file system."""
     
     def __init__(self):
-        """Initialize an empty inode table."""
-        self.inodes: Dict[int, Inode] = {}
-        self.next_inode_id = 1
+        self.inodes = {}
+        self.next_inode_id = 0
     
-    def create_inode(self, size: int = 0, permissions: str = "rwd") -> Inode:
-        """
-        Create a new inode and add it to the table.
-        
-        Args:
-            size: Initial file size
-            permissions: Permission string
-            
-        Returns:
-            The newly created Inode object
-        """
-        inode = Inode(self.next_inode_id, size, permissions)
-        self.inodes[self.next_inode_id] = inode
+    def create_inode(self, name: str = "", size: int = 0, permissions: str = "rwd", is_directory: bool = False) -> Inode:
+        """Create a new inode."""
+        inode_id = self.next_inode_id
         self.next_inode_id += 1
+        
+        inode = Inode(inode_id, name, size, permissions, is_directory)
+        self.inodes[inode_id] = inode
+        
         return inode
     
-    def get_inode(self, inode_id: int) -> Optional[Inode]:
-        """
-        Retrieve an inode by its ID.
+    def get_inode(self, inode_id: int) -> Inode:
+        """Get inode by ID."""
+        if inode_id not in self.inodes:
+            raise FileNotFoundError(f"Inode {inode_id} not found")
         
-        Args:
-            inode_id: The inode ID to look up
-            
-        Returns:
-            The Inode object if found, None otherwise
-        """
-        return self.inodes.get(inode_id)
-    
-    def delete_inode(self, inode_id: int) -> bool:
-        """
-        Delete an inode from the table.
+        inode = self.inodes[inode_id]
         
-        Args:
-            inode_id: The inode ID to delete
-            
-        Returns:
-            True if deleted, False if not found
-        """
-        if inode_id in self.inodes:
-            self.inodes[inode_id].mark_deleted()
-            return True
-        return False
+        if inode.is_deleted:
+            raise FileNotFoundError(f"Inode {inode_id} has been deleted")
+        
+        return inode
     
-    def get_all_active_inodes(self) -> List[Inode]:
-        """Get all inodes that are not marked as deleted."""
-        return [inode for inode in self.inodes.values() if not inode.is_deleted]
+    def delete_inode(self, inode_id: int):
+        """Mark inode as deleted."""
+        if inode_id not in self.inodes:
+            raise FileNotFoundError(f"Inode {inode_id} not found")
+        
+        self.inodes[inode_id].is_deleted = True
     
-    def get_inode_count(self) -> int:
-        """Get the total number of active (non-deleted) inodes."""
-        return len(self.get_all_active_inodes())
+    def get_all_inodes(self):
+        """Get all active inodes."""
+        return {iid: inode for iid, inode in self.inodes.items() if not inode.is_deleted}
     
     def to_dict(self) -> dict:
-        """Convert inode table to dictionary for serialization."""
+        """Serialize to dictionary."""
         return {
-            'inodes': {inode_id: inode.to_dict() 
-                      for inode_id, inode in self.inodes.items()},
+            'inodes': {iid: inode.to_dict() for iid, inode in self.inodes.items()},
             'next_inode_id': self.next_inode_id
         }
     
     @staticmethod
     def from_dict(data: dict) -> 'InodeTable':
-        """Create inode table from dictionary (deserialization)."""
+        """Deserialize from dictionary."""
         table = InodeTable()
         table.next_inode_id = data['next_inode_id']
-        for inode_id_str, inode_data in data['inodes'].items():
-            inode_id = int(inode_id_str)
-            table.inodes[inode_id] = Inode.from_dict(inode_data)
+        table.inodes = {
+            int(iid): Inode.from_dict(inode_data)
+            for iid, inode_data in data['inodes'].items()
+        }
         return table

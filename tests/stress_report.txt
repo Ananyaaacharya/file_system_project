@@ -1,0 +1,9 @@
+SimpleFS Stress Test Report
+============================================================
+
+max_files                 PASS
+disk_full                 PASS
+large_file                PASS
+rapid_ops                 PASS
+fragmentation             PASS
+persistence               PASS

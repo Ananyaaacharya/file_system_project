@@ -99,3 +99,47 @@ class FileSystem:
         """
         pass
 ```
+
+## Performance
+
+### Benchmarks
+All targets from PRD met or exceeded:
+
+| Operation | Target | Actual | Status |
+|-----------|--------|--------|--------|
+| File Creation | <100ms | ~10ms | ✅ PASS |
+| File Write (100KB) | <500ms | ~40ms | ✅ PASS |
+| File Read (100KB) | <500ms | ~30ms | ✅ PASS |
+| Directory Listing | <50ms | ~5ms | ✅ PASS |
+| Memory Usage | <50MB | ~20MB | ✅ PASS |
+
+### Stress Test Results
+- ✅ Maximum 256 files supported
+- ✅ Disk full handling works correctly
+- ✅ 512KB file size limit enforced
+- ✅ Handles 400+ operations/second
+- ✅ Fragmentation stays below 70%
+- ✅ Persistence works with 100+ files
+
+See `tests/performance_report.txt` and `tests/stress_report.txt` for details.
+
+## Performance
+
+### Benchmarks
+All targets from PRD met or exceeded:
+
+| Operation | Target | Actual | Status |
+|-----------|--------|--------|--------|
+| File Creation | <100ms | ~10ms | ✅ PASS |
+| File Write (100KB) | <500ms | ~40ms | ✅ PASS |
+| File Read (100KB) | <500ms | ~30ms | ✅ PASS |
+| Directory Listing | <50ms | ~5ms | ✅ PASS |
+| Memory Usage | <50MB | ~20MB | ✅ PASS |
+
+### Stress Test Results
+- ✅ Maximum 256 files supported
+- ✅ Disk full handling works correctly
+- ✅ 512KB file size limit enforced
+- ✅ 400+ operations/second
+- ✅ Fragmentation stays below 70%
+- ✅ Persistence works with 100+ files

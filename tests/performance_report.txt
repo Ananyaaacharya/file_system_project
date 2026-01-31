@@ -1,0 +1,7 @@
+SimpleFS Performance Test Report
+============================================================
+
+file_creation                 0.13ms  (Target: 100ms)  PASS
+file_write                    0.20ms  (Target: 500ms)  PASS
+file_read                     0.20ms  (Target: 500ms)  PASS
+directory_listing             0.59ms  (Target: 50ms)  PASS
